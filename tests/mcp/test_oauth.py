@@ -669,3 +669,57 @@ def test_production_settings_fail_closed_and_provider_injected_port():
     ):
         with pytest.raises(ConfigurationError):
             load_oauth_settings({**ENV, field: value})
+
+
+def test_advertised_scopes_default_to_required_and_are_validated():
+    assert load_oauth_settings(ENV).advertised_scopes == ("canvas:read",)
+    assert 'scope="canvas:read"' in OAUTH.challenge()
+    claude = load_oauth_settings({**ENV, "AUTH0_ADVERTISED_SCOPES": "canvas:read offline_access"})
+    assert claude.advertised_scopes == ("canvas:read", "offline_access")
+    assert claude.required_scopes == ("canvas:read",)
+    assert 'scope="canvas:read offline_access"' in claude.challenge()
+    for value in ("offline_access", "canvas:read profile", "canvas:read canvas:write"):
+        with pytest.raises(ConfigurationError):
+            load_oauth_settings({**ENV, "AUTH0_ADVERTISED_SCOPES": value})
+
+
+def test_advertised_offline_access_in_challenge_and_metadata_but_not_required(key):
+    env = {**ENV, "AUTH0_ADVERTISED_SCOPES": "canvas:read offline_access"}
+    advertised = load_oauth_settings(env)
+    verifier = Auth0Authenticator(advertised, pool=Pool(key))
+    opened = []
+
+    @asynccontextmanager
+    async def factory():
+        opened.append(True)
+        yield PathFreeConnection()
+
+    with TestClient(
+        create_app(
+            SETTINGS,
+            environ=env,
+            connection_factory=factory,
+            log_stream=io.StringIO(),
+            authenticator=verifier,
+        ),
+        base_url=BASE,
+    ) as connection:
+        for path in (
+            "/.well-known/oauth-protected-resource",
+            "/.well-known/oauth-protected-resource/mcp",
+        ):
+            scopes = connection.get(path).json()["scopes_supported"]
+            assert scopes == ["canvas:read", "offline_access"]
+        missing = connection.post("/mcp", json={})
+        assert missing.status_code == 401
+        assert missing.headers["WWW-Authenticate"] == advertised.challenge()
+        assert 'scope="canvas:read offline_access"' in missing.headers["WWW-Authenticate"]
+        # Access tokens carrying only the required scope still authenticate.
+        ok = rpc(
+            connection,
+            "tools/call",
+            {"name": "canvas_get_profile", "arguments": {}},
+            headers(token(key, scope="canvas:read")),
+        )
+        assert ok.status_code == 200
+    assert opened

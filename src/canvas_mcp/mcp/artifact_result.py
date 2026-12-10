@@ -31,15 +31,15 @@ def artifact_result(
         "sha256": artifact.sha256,
         "file_reference": file_reference(artifact.metadata.source),
         "trust": "untrusted",
-        "artifact_status": "validated_original_ready_for_chatgpt_attachment",
-        "instruction": "The file card is ready. Tell the user to click Attach original for download, then Download original. A ready status is normal: the card confirms ChatGPT acceptance after the user clicks. Do not repeat this tool to check attachment or claim automatic upload success.",
+        "artifact_status": "validated_original_ready",
+        "instruction": "The file card is only available in clients that support it. If a card is shown, tell the user to click Attach original for download, then Download original; a ready status is normal. If no card is shown, summarize the content via canvas_get_file_content instead and do not claim a download exists. Do not repeat this tool to check attachment or claim automatic upload success.",
     }
     output = envelope(value, lambda _: info)
     result = CallToolResult(
         content=[
             TextContent(
                 type="text",
-                text="Original-file card ready. Click Attach original for download, then Download original. A ready status is normal; the card confirms acceptance after the click. Do not repeat the tool to check attachment.",
+                text="Original-file card prepared. It is shown only in clients that support file cards; if none appears, summarize via canvas_get_file_content and do not claim a download exists. Do not repeat the tool to check attachment.",
             )
         ],
         structuredContent=dict(output),

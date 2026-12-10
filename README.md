@@ -13,6 +13,7 @@ Canvas Student is a personal, read-only Canvas LMS integration for Codex. A loca
 | Live-tested installation | Narxoz University Canvas |
 | Remote file content | Supported: bounded PDF, DOCX, PPTX, TXT, MD, CSV and JSON text |
 | Remote durable download | Not exposed |
+| Claude connector | Supported on claude.ai web and mobile; see [Claude connector setup](docs/claude-connector.md) |
 | Persistent grade changes | Phase 7.2 implemented locally; durable production PostgreSQL and live acceptance pending |
 
 The stable plugin is a local, single-user installation. Phase 6.1 adds a Streamable HTTP adapter with default-deny authentication. Phase 6.2 has a personal Auth0-protected Render Free deployment connected to ChatGPT Web, with real Canvas queries and post-idle recovery verified. See [actual remote deployment status](docs/phase6-2-render-deployment.md) and the [HTTP architecture guide](docs/phase6-remote-mcp.md).

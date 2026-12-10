@@ -247,7 +247,7 @@ def study_plan_context(value: StudyPlanContext) -> dict[str, Any]:
                 "related_material_count": None,
                 "effort": {
                     "state": "not_estimated",
-                    "reason": "ChatGPT estimates only from adequate evidence or user input.",
+                    "reason": "The assistant estimates only from adequate evidence or user input.",
                 },
                 "warning_flags": list(facts.warning_flags),
             }

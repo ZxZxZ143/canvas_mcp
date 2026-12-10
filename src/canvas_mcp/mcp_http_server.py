@@ -115,7 +115,7 @@ def create_app(
         metadata_routes = create_protected_resource_routes(
             AnyHttpUrl(oauth.audience),
             [AnyHttpUrl(oauth.issuer)],
-            list(oauth.required_scopes),
+            list(oauth.advertised_scopes),
             resource_name="Canvas Student Remote",
         )
         metadata_routes.append(
